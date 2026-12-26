@@ -1,4 +1,4 @@
-exports.handler = async (event) => {
+export async function handler(event) {
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,
@@ -26,7 +26,10 @@ exports.handler = async (event) => {
     return {
       statusCode: 400,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ok: false, error: 'Please provide valid name, 10-digit Indian mobile, and budget.' }),
+      body: JSON.stringify({
+        ok: false,
+        error: 'Please provide valid name, 10-digit Indian mobile, and budget.',
+      }),
     };
   }
 
@@ -50,4 +53,4 @@ exports.handler = async (event) => {
       },
     }),
   };
-};
+}
