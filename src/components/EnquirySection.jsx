@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BUDGET_OPTIONS, PROJECT_INFO } from '../data/projectData';
 import { getAttributionParams } from '../utils/attribution';
+import { getVisitId, logFormSubmission } from '../utils/visitLogger';
 
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
@@ -92,6 +93,7 @@ export default function EnquirySection({ budget, onBudgetChange, nameInputRef })
       name: name.trim(),
       phone: phone.trim(),
       budget,
+      visit_id: getVisitId(),
       utm_source: latestAttribution.utm_source,
       utm_campaign: latestAttribution.utm_campaign,
       utm_content: latestAttribution.utm_content,
@@ -101,6 +103,7 @@ export default function EnquirySection({ budget, onBudgetChange, nameInputRef })
     };
 
     setSubmitting(true);
+    let finalResult = null;
     try {
       const response = await fetch('/api/enquiry', {
         method: 'POST',
@@ -111,11 +114,12 @@ export default function EnquirySection({ budget, onBudgetChange, nameInputRef })
       const contentType = response.headers.get('content-type') || '';
       if (response.ok && contentType.includes('application/json')) {
         const data = await response.json();
-        setSubmitResult({
-          referenceId: data.referenceId || `AE-LKO-${Math.floor(100000 + Math.random() * 900000)}`,
+        finalResult = {
+          referenceId:
+            data.referenceId || `AE-LKO-${Math.floor(100000 + Math.random() * 900000)}`,
           payload,
           mode: 'api',
-        });
+        };
       } else if (response.status === 400 && contentType.includes('application/json')) {
         const errData = await response.json();
         setServerError(errData.error || 'Please verify your details and try again.');
@@ -123,21 +127,31 @@ export default function EnquirySection({ budget, onBudgetChange, nameInputRef })
         return;
       } else {
         // Static preview fallback when serverless endpoint is unavailable locally
-        setSubmitResult({
+        finalResult = {
           referenceId: `AE-LKO-${Math.floor(100000 + Math.random() * 900000)}`,
           payload,
           mode: 'local-preview',
-        });
+        };
       }
     } catch {
       // Static preview fallback on network error
-      setSubmitResult({
+      finalResult = {
         referenceId: `AE-LKO-${Math.floor(100000 + Math.random() * 900000)}`,
         payload,
         mode: 'local-preview',
-      });
+      };
     } finally {
       setSubmitting(false);
+    }
+
+    if (finalResult) {
+      logFormSubmission({
+        referenceId: finalResult.referenceId,
+        name: payload.name,
+        phone: payload.phone,
+        budget: payload.budget,
+      });
+      setSubmitResult(finalResult);
     }
   };
 
@@ -203,7 +217,8 @@ export default function EnquirySection({ budget, onBudgetChange, nameInputRef })
 
                 <div className="success-meta">
                   <span>
-                    <strong>Reference ID:</strong> {submitResult.referenceId}
+                    <strong>Reference ID:</strong> {submitResult.referenceId} ·{' '}
+                    <strong>Visit ID:</strong> {submitResult.payload.visit_id}
                   </span>
                   <span>
                     <strong>Captured Attribution:</strong>{' '}

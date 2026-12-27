@@ -20,6 +20,7 @@ export default function handler(req, res) {
   }
 
   const attribution = {
+    visit_id: String(body.visit_id || ''),
     utm_source: String(body.utm_source || ''),
     utm_campaign: String(body.utm_campaign || ''),
     utm_content: String(body.utm_content || ''),

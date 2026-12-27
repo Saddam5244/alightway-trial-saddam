@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import EnquirySection from './components/EnquirySection';
 import FaqSection from './components/FaqSection';
@@ -8,10 +8,15 @@ import Hero from './components/Hero';
 import HighlightsSection from './components/HighlightsSection';
 import LocationSection from './components/LocationSection';
 import Navbar from './components/Navbar';
+import { logPageVisit } from './utils/visitLogger';
 
 function App() {
   const [selectedBudget, setSelectedBudget] = useState('');
   const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    logPageVisit();
+  }, []);
 
   const scrollToEnquiry = (budgetValue = '') => {
     if (typeof budgetValue === 'string' && budgetValue) {

@@ -1,11 +1,20 @@
-const TRACKED_KEYS = ['utm_source', 'utm_campaign', 'utm_content', 'fbclid'];
+const TRACKED_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'fbclid',
+];
 const STORAGE_KEY = 'awadh_enclave_attribution';
 
 /**
- * Extracts utm_source, utm_campaign, utm_content, and fbclid from the current URL.
- * Persists non-empty values in sessionStorage so tracking survives intra-page navigation.
+ * Extracts UTM parameters (utm_source, utm_medium, utm_campaign, utm_content, utm_term)
+ * and fbclid from the current URL. Persists non-empty values in sessionStorage.
  */
-export function getAttributionParams(search = typeof window !== 'undefined' ? window.location.search : '') {
+export function getAttributionParams(
+  search = typeof window !== 'undefined' ? window.location.search : '',
+) {
   const urlParams = new URLSearchParams(search);
   let stored = {};
 
